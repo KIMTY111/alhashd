@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Al-Hashd Play release guide</title><style>body{margin:0;padding:14px;font:15px/1.5 system-ui,sans-serif;background:#fff;color:#111}pre{white-space:pre-wrap;word-wrap:break-word;font:inherit;unicode-bidi:plaintext}</style></head><body><pre># Al-Hashd: Google Play release guide (v7.1, versionCode 20, ads OFF)
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hashd-Play-Release-Guide.md</title><style>body{margin:0;padding:14px;font:15px/1.5 system-ui,sans-serif;background:#fff;color:#111}pre{white-space:pre-wrap;word-wrap:break-word;font:inherit;unicode-bidi:plaintext}</style></head><body><pre># Al-Hashd: Google Play release guide (v7.1, versionCode 20, ads OFF)
 
 Checked against Google&#x27;s pages on 2026-11-27.
 
@@ -36,7 +36,7 @@ Play App Signing: if you let Google create the app signing key (default), the Pl
 - Contains ads: Yes. Advertising ID: Yes (AD_ID permission is added by the ad SDK; declare it with purposes Advertising and Analytics/Fraud prevention as asked).
 - Data safety: declare what the AdMob SDK collects and shares, following Google&#x27;s page for the SDK version you ship (developers.google.com/admob/android/privacy/play-data-disclosure): approximate location (IP), device or other IDs (advertising ID), app interactions, diagnostics. Purposes: advertising, analytics, fraud prevention. Shared with Google. Encrypted in transit. Your own data stays &quot;none&quot;. Re-read that page when you submit, it changes by SDK version.
 - Permissions: INTERNET, ACCESS_NETWORK_STATE, AD_ID.
-- The privacy page (Arabic and English) already says ads will be added (AdMob, advertising ID, consent form, SDK data). Fill in the developer name and email placeholders.
+- The privacy page (Arabic and English) is short: data stays on the device, and the game contains ads served by Google AdMob, which may use device identifiers. Fill in the developer name and email placeholders.
 - Consent form: the build already includes Google&#x27;s UMP consent form for the EEA and UK, with &quot;Privacy &amp; ad choices&quot; in Settings.
 - Ads off (v8 as shipped): Data safety stays &quot;no data collected, none shared&quot;, Ads = No, Advertising ID = No. When you ship the ads-on build, change all of these together.
 
