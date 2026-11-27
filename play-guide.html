@@ -1,0 +1,89 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Al-Hashd Play release guide</title><style>body{margin:0;padding:14px;font:15px/1.5 system-ui,sans-serif;background:#fff;color:#111}pre{white-space:pre-wrap;word-wrap:break-word;font:inherit;unicode-bidi:plaintext}</style></head><body><pre># Al-Hashd: Google Play release guide (v7.1, versionCode 20, ads OFF)
+
+Checked against Google&#x27;s pages on 2026-11-27.
+
+## What is ready in the files
+- Hashd-7.1-play-upload.aab: Android App Bundle for Play Console. targetSdk 36 (Android 16), minSdk 24, no native code (16 KB page size is not an issue), signed with the Hashd keystore.
+- Hashd-7.1-main.apk: same build as a normal APK for testing on your phone. Hashd-7.1-fallback-sdk34.apk: same but targetSdk 34, only if the main one does not open.
+- Ads are OFF in v8. There is no ad SDK, no consent flow, and no permissions at all (no internet). The game is fully offline.
+- The ad code is kept in the project behind one switch (see &quot;Turning ads on later&quot;).
+- Privacy policy page: https://kimty111.github.io/alhashd/privacy.html (its own page, Arabic and English; also opened from Settings &gt; Privacy policy in the game). Needs your name and email filled in at the [DEVELOPER NAME] and [CONTACT EMAIL] spots.
+
+## Turning ads on later (about 10 minutes)
+File: gradle/ads.properties. Set ADS_ENABLED=true and put your own AdMob ids in the three lines (ADMOB_APP_ID, ADMOB_INTERSTITIAL_ID, ADMOB_REWARDED_ID), then run ./build-release.sh. With the switch on, the build adds the ad SDK, the INTERNET, ACCESS_NETWORK_STATE permissions and AD_ID permissions, the consent form, the win-screen &quot;gold x2&quot; rewarded button, an interstitial after every 3rd finished level (never in levels 1 to 3), and the &quot;Privacy &amp; ad choices&quot; button in Settings for regions that need it. Then update the privacy page and the Data safety form (the ads-on answers are at the end of this guide).
+
+## What only you can do
+1. Google Play developer account (one-time 25 USD fee, ID verification). If it is a personal account created after 13 Nov 2023, you must first run a closed test with at least 12 testers opted in for 14 days in a row before Production unlocks.
+2. Later, when you want ads: create an AdMob account, register the app (package com.instinct.hashd), create one Rewarded and one Interstitial ad unit, and copy the 3 ids. Not needed for the first release.
+3. In Play Console: create the app (free, game), accept Play App Signing, upload Hashd-7.1-play-upload.aab.
+4. Fill App content: privacy policy URL, Ads = No, Advertising ID = No, Target audience = 13 and over (your decision, see the 13+ section), content rating questionnaire, Data safety, store listing.
+5. Back up hashd.keystore (alias hashd). It is your upload key. If you lose it Google can reset the upload key, but keep a copy.
+
+## Signing and updates
+The AAB and the APK are signed with the same key as your earlier APKs (SHA-256 ac6599db...c9a9b), so the 7.1 APK installs over v6 and the other builds signed with it.
+Play App Signing: if you let Google create the app signing key (default), the Play version has a different signature than the sideloaded APK. Phones with the sideloaded APK must uninstall it once before installing from Play. If you want Play to keep this exact key, choose &quot;use the same key as the one used in another app / upload an existing key&quot; during setup (needs Google&#x27;s PEPK tool).
+
+## Play Console answers (suggested, ads OFF)
+- App category: Game &gt; Casual (or Arcade). Free. Contains ads: No.
+- Content rating: cartoon fantasy violence only (crowds fighting, no blood, no gambling, no user-to-user contact, no purchases). Expect Everyone 10+ or similar.
+- Target audience: select only 13-15, 16-17 and 18+ (not 5 and under, 6-8 or 9-12). Your decision on 2026-11-27: ads are for 13+ with the normal AdMob setup.
+- Data safety: &quot;Does your app collect or share any of the required user data types?&quot; No. The app has no accounts, no servers, no analytics and no SDKs that collect data; progress is saved only on the device. You still must submit the form and give the privacy policy link.
+- Advertising ID declaration: No (the app does not use it).
+- Permissions in the app: none.
+- Government, financial, health, news app declarations: No.
+
+### Answers once ads are ON (13+, normal AdMob setup)
+- Contains ads: Yes. Advertising ID: Yes (AD_ID permission is added by the ad SDK; declare it with purposes Advertising and Analytics/Fraud prevention as asked).
+- Data safety: declare what the AdMob SDK collects and shares, following Google&#x27;s page for the SDK version you ship (developers.google.com/admob/android/privacy/play-data-disclosure): approximate location (IP), device or other IDs (advertising ID), app interactions, diagnostics. Purposes: advertising, analytics, fraud prevention. Shared with Google. Encrypted in transit. Your own data stays &quot;none&quot;. Re-read that page when you submit, it changes by SDK version.
+- Permissions: INTERNET, ACCESS_NETWORK_STATE, AD_ID.
+- The privacy page (Arabic and English) already says ads will be added (AdMob, advertising ID, consent form, SDK data). Fill in the developer name and email placeholders.
+- Consent form: the build already includes Google&#x27;s UMP consent form for the EEA and UK, with &quot;Privacy &amp; ad choices&quot; in Settings.
+- Ads off (v8 as shipped): Data safety stays &quot;no data collected, none shared&quot;, Ads = No, Advertising ID = No. When you ship the ads-on build, change all of these together.
+
+## What declaring 13+ means (checked live 2026-11-27)
+Source: https://support.google.com/googleplay/android-developer/answer/9867159
+- If you declare 13+ only, the Families Policy and certified-SDK rule do not apply, and you can use normal AdMob ads, rewarded videos and the advertising ID.
+- Google reviews whether the declared audience is accurate. Its page says: if the app is not primarily for under-13s but the store listing has marketing elements that suggest otherwise, such as youthful animation or young characters in graphics, Play may reject the app. Then you must either remove those elements or change the audience to include children (which brings the Families rules, certified SDK only, non-personalized ads).
+- Honest risk: Al-Hashd uses a cartoon look. A cartoon style alone is not banned, but it is the kind of thing a reviewer can flag, especially in the feature graphic and screenshots. I cannot tell you how Play will decide. Keep the listing text and images aimed at teens and adults (no childish wording, no kid characters in the feature graphic if you can), and keep the audience answer accurate.
+- Also: you said earlier the game can be played from age 6. Declaring 13+ for the audience does not stop children from installing it. Under-13 players are then outside what you declared, and Google says to talk to a lawyer about COPPA, GDPR and local rules. If a review flags the game as child-appealing, the fallback is the Families setup: legacy certified SDK (play-services-ads), child-directed treatment, max rating G, no AD_ID, and likely dropping the rewarded x2 button.
+- Content rating (IARC): answer the questionnaire honestly about the content (cartoon combat is the thing to describe accurately). The rating and the audience answer are separate, but they should not contradict each other.
+- Ad format rules for all apps still apply: no ad at launch that blocks play, no accidental-click tricks, no ads that cover the app unclosably.
+
+## Store listing assets (in the store folder)
+feature_graphic_1024x500.png and screenshot_1..5.png (1080x1920).
+Icon: icon-512.png in the project (android/icon-512.png).
+
+Short description (80 chars max):
+- AR: اجمع جيشك، اعبر البوابات واسحق الأعداء في 100 مرحلة.
+- EN: Grow your crowd, pass the gates and crush the enemy in 100 levels.
+
+Long description (EN):
+Gather a huge crowd and run it through gates that multiply or shrink your army. Dodge pits, saws, spikes and fire, grab power-ups, and beat the boss at the end of every level.
+- 100 levels in 10 worlds, with boss fights
+- Upgrades, skins and daily rewards
+- Crates and shields
+- 41 original music tracks and 78 sound effects, plus a music player
+- 10 languages, works offline
+
+Long description (AR):
+اجمع جيشاً ضخماً واعبر به بوابات تضاعف عددك أو تقلله. تجنب الحفر والمناشير والأشواك والنار، والتقط الصناديق والدروع، واهزم الزعيم في نهاية كل مرحلة.
+- 100 مرحلة في 10 عوالم مع معارك زعماء
+- ترقيات وأزياء ومكافآت يومية
+- صناديق ودروع
+- 41 مقطوعة موسيقية و78 مؤثراً صوتياً مع مشغّل موسيقى
+- 10 لغات، تعمل بدون إنترنت
+
+## Current Google requirements checked (sources)
+- Target API: from 31 Aug 2026 new apps and updates must target API 36. https://developer.android.com/google/play/requirements/target-sdk
+- New apps must be published as an Android App Bundle (.aab). https://support.google.com/googleplay/android-developer/answer/9006925
+- Data safety form is required for every app on closed, open or production tracks; a privacy policy link is required even if no data is collected. https://support.google.com/googleplay/android-developer/answer/10787469
+- 16 KB page size applies to apps with native code; this app has none.
+- Closed testing for new personal accounts: 12 testers, 14 days. (Google&#x27;s Play Console Help page &quot;App testing requirements for new personal developer accounts&quot;; I read it via a third-party summary, so check the page itself).
+- When ads are turned on: GMA Next-Gen SDK is Google&#x27;s preferred AdMob SDK. https://developers.google.com/admob/android/next-gen/quick-start
+
+## Slower run speed (since v7)
+Run speed 9 to 5 units per second (about 45% slower), fight approach speed 9 to 5.5, crowd running animation 12 to 8. Rows of gates and obstacles are about 25% closer together so a level takes about 60 to 95 seconds in a bot test (it was 45 to 70 before), not the 80 to 125 that the speed cut alone would give.
+
+## Version 7.1 (latest)
+- 10 UI languages, English default and fallback (the 34-language idea was dropped). New app icon, Privacy policy button in Settings, smoother play (text drawing in levels is cached, about 58% less CPU time per frame in a test), same look. The full copy-paste pack, including the closed testing note, is in Hashd-Play-Console-Pack.md. That pack is the current source for listing text and form answers. Where this guide disagrees with it, follow the pack.
+</pre></body></html>
